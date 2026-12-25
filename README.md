@@ -48,13 +48,3 @@ Entries are never overwritten, so two officers can award at the same moment with
 
 Raids, DKP, reserves, settings and bank tabs are only accepted from officer ranks, checked against the guild roster on every player's computer. Members can only sign up themselves.
 
-## Adding new raids
-
-Edit the `INSTANCES` list at the top of `Raids.lua`.
-
-## Making a release
-
-1. Change the version in `GuildSteward.toc` and `Core.lua`, and add it to `CHANGELOG.md`.
-2. Commit, then push a matching tag: `git tag v1.2.0 && git push origin main v1.2.0`.
-
-GitHub then builds the zip and publishes it on the Releases page.
