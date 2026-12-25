@@ -1,0 +1,21 @@
+# Pushing a tag such as v1.2.0 publishes a release with an installable GuildSteward.zip.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the TOC version
+        run: |
+          grep -qxF "## Version: ${GITHUB_REF_NAME#v}" GuildSteward.toc
+      - name: Build the zip
+        run: git archive --format=zip --prefix=GuildSteward/ -o GuildSteward.zip HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" GuildSteward.zip --title "Guild Steward ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed."

@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: Guild Steward
+## Notes: Raid calendar, sign-ups, DKP, softres.it reserves and guild bank for your guild.
+## Author: Your guild
+## Version: 1.1.0
+## Category: Guild
+## IconTexture: Interface\Icons\INV_Shirt_GuildTabard_01
+## SavedVariables: GuildStewardDB
+## AddonCompartmentFunc: GuildSteward_OnCompartmentClick
+
+Core.lua
+Roster.lua
+DKP.lua
+Raids.lua
+SoftRes.lua
+Bank.lua
+Comm.lua
+Attendance.lua
+UI.lua
+Dialogs.lua
+MainWindow.lua
+MinimapButton.lua
+Pages/Calendar.lua
+Pages/Raids.lua
+Pages/RaidForm.lua
+Pages/Members.lua
+Pages/DKP.lua
+Pages/Bank.lua
+Pages/Settings.lua
