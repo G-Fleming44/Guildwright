@@ -1,7 +1,7 @@
 -- Namespace, saved data, events and small helpers shared by every file.
 local ADDON, ns = ...
 
-ns.VERSION = "1.2.0"
+ns.VERSION = "1.3.0"
 ns.DAY = 86400
 ns.WEEK = 604800
 
@@ -180,6 +180,8 @@ ns.DEFAULT_SETTINGS = {
 	boss = 10,
 	finish = 10,
 	decay = 10,
+	minBid = 10,
+	bidTime = 45,
 	bankTabs = {},
 }
 
@@ -300,16 +302,19 @@ end)
 SLASH_GUILDWRIGHT1 = "/guildwright"
 SLASH_GUILDWRIGHT2 = "/gwr"
 SlashCmdList.GUILDWRIGHT = function(text)
-	text = strtrim(text or ""):lower()
+	local typed = strtrim(text or "")
+	text = typed:lower()
 	if text == "sync" then
 		ns.Comm.SayHello(true)
 		ns.Print("Asking online officers for the latest guild data.")
+	elseif ns.UsesDKP() and text:match("^bid%f[%A]") then
+		ns.OpenBidding(typed:match("|c.-|h|r") or typed:match("|H.-|h.-|h"))
 	elseif text == "minimap" then
 		ns.ToggleMinimapButton()
 	elseif text == "" then
 		ns.ToggleWindow()
 	elseif not ns.OpenPage(text) then
-		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp," or "")
+		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp, bid," or "")
 	end
 end
 

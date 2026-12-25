@@ -220,6 +220,15 @@ function Dialogs.Award(options)
 	award:Show()
 end
 
+-- Shift-clicking an item anywhere puts it in the box while the box has focus.
+local function acceptLinks(input)
+	hooksecurefunc("HandleModifiedItemClick", function(link)
+		if input:IsVisible() and input:HasFocus() and link and not ns.IsSecret(link) and IsModifiedClick("CHATLINK") then
+			input:SetText(link)
+		end
+	end)
+end
+
 -- ---------------------------------------------------------------- charge for an item
 
 local charge
@@ -263,12 +272,7 @@ function Dialogs.Charge(key)
 			charge.note:SetText(("Balance: %d%s"):format(balance, cost and (", %d after this"):format(balance - cost) or ""))
 			charge.note:SetTextColor(unpack(cost and cost > balance and C.warn or C.text))
 		end
-		-- Shift-clicking an item anywhere puts it in the box while the box has focus.
-		hooksecurefunc("HandleModifiedItemClick", function(link)
-			if charge:IsShown() and charge.item:HasFocus() and link and not ns.IsSecret(link) and IsModifiedClick("CHATLINK") then
-				charge.item:SetText(link)
-			end
-		end)
+		acceptLinks(charge.item)
 	end
 	charge.key = key
 	charge.title:SetText("Charge " .. ns.Roster.Name(key))
@@ -277,6 +281,70 @@ function Dialogs.Charge(key)
 	charge.Update()
 	charge:Show()
 	charge.item:SetFocus()
+end
+
+-- ---------------------------------------------------------------- start bidding
+
+local bidding
+function Dialogs.StartBidding(link)
+	if not ns.IsOfficer() or not ns.UsesDKP() then
+		return
+	end
+	if not bidding then
+		bidding = newDialog(460, 230)
+		bidding.title:SetText("Start bidding")
+		bidding.item = UI.Input(bidding, 420, {
+			max = 400,
+			hint = "Shift-click an item",
+			onChange = function()
+				bidding.Update()
+			end,
+		})
+		bidding.item:SetPoint("TOPLEFT", 20, -68)
+		UI.Label(bidding, "Item", bidding.item)
+		acceptLinks(bidding.item)
+		local function number(x, label)
+			local input = UI.Input(bidding, 90, {
+				numeric = true,
+				max = 6,
+				center = true,
+				onChange = function()
+					bidding.Update()
+				end,
+			})
+			input:SetPoint("TOPLEFT", x, -122)
+			UI.Label(bidding, label, input)
+			return input
+		end
+		bidding.lowest = number(20, "Lowest bid")
+		bidding.seconds = number(118, "Seconds")
+		bidding.note = UI.Paragraph(bidding, 214, C.dim)
+		bidding.note:SetPoint("TOPLEFT", 226, -122)
+		bidding.ok = UI.Button(bidding, "Start bidding", 160, function()
+			local started, problem = ns.Bidding.Start(bidding.item:GetText(), tonumber(bidding.lowest:GetText()), tonumber(bidding.seconds:GetText()))
+			if started then
+				bidding:Hide()
+			else
+				bidding.note:SetText(problem)
+				bidding.note:SetTextColor(unpack(C.warn))
+			end
+		end, "primary")
+		bidding.ok:SetPoint("RIGHT", bidding.cancel, "LEFT", -8, 0)
+		bidding.Update = function()
+			local seconds = ns.ToInt(bidding.seconds:GetText(), 10, 600)
+			local ready = bidding.item:GetText():match("item:%d") and ns.ToInt(bidding.lowest:GetText(), 1) and seconds
+			bidding.ok:SetActive(ready and true or false)
+			bidding.note:SetTextColor(unpack(C.dim))
+			bidding.note:SetText(not seconds and "Bidding can last 10 to 600 seconds."
+				or IsInGroup() and "A late bid adds time, so nobody wins in the last second." or "You're not in a group, so only you will see this.")
+		end
+	end
+	bidding.item:SetText(link or "")
+	bidding.lowest:SetText(tostring(ns.Setting("minBid")))
+	bidding.seconds:SetText(tostring(ns.Setting("bidTime")))
+	bidding.Update()
+	bidding:Show()
+	bidding.item:SetFocus()
 end
 
 -- The guild can switch to soft reserves while a DKP dialog is open.
@@ -289,5 +357,8 @@ ns.On("CHANGED", function()
 	end
 	if charge then
 		charge:Hide()
+	end
+	if bidding then
+		bidding:Hide()
 	end
 end)

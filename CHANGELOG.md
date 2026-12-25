@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Live DKP bidding. An officer starts it for an item, raiders bid in a pop-up or by whisper, and the winner is charged once the officer confirms.
+- Settings for the lowest bid and the bidding time.
+
 ## 1.2.0
 
 - Renamed from Guild Steward to Guildwright. The commands are now `/guildwright` and `/gwr`.

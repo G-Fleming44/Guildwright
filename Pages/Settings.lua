@@ -5,13 +5,13 @@ local UI, C = ns.UI, ns.UI.Color
 
 local LEFT_W = 440
 
-local function guildNumber(frame, key, label, y, high)
+local function guildNumber(frame, key, label, y, high, low)
 	local input = UI.Input(frame, 80, {
 		numeric = true,
 		max = 5,
 		center = true,
 		onDone = function(text)
-			local value = ns.ToInt(text, 0, high)
+			local value = ns.ToInt(text, low or 0, high)
 			if value and value ~= ns.Setting(key) then
 				ns.Comm.SaveSetting(key, value)
 			end
@@ -75,6 +75,8 @@ ns.AddPage({
 		guildNumber(guild, "boss", "for each boss killed", -212, 100000)
 		guildNumber(guild, "finish", "for staying to the end", -244, 100000)
 		guildNumber(guild, "decay", "% taken off by the Decay button", -276, 100)
+		guildNumber(guild, "minBid", "lowest bid on an item", -308, 100000, 1)
+		guildNumber(guild, "bidTime", "seconds to bid on an item", -340, 600, 10)
 
 		guild.rank = UI.Dropdown(guild, 220, function()
 			local options = {}
@@ -130,7 +132,7 @@ ns.AddPage({
 		for _, widget in ipairs(guild.dkpOnly) do
 			widget:SetShown(dkp)
 		end
-		guild.rank:SetPoint("TOPLEFT", 20, dkp and -340 or -182)
+		guild.rank:SetPoint("TOPLEFT", 20, dkp and -404 or -182)
 		guild.rankLabel:SetText(dkp and "Who can manage raids and DKP (set by the guild master)" or "Who can manage raids (set by the guild master)")
 		frame.syncBlock:SetPoint("TOPLEFT", 20, dkp and -206 or -156)
 		guild.loot:Refresh()

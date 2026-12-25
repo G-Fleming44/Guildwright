@@ -45,14 +45,24 @@ This part only shows while the guild's loot system is DKP. Switching to soft res
 
 - **Award:** raid page, Members page (click members to choose them) or DKP log.
 - **Charge for loot:** right-click a player, "Charge DKP for an item", then shift-click the item.
+- **Bidding:** see below.
 - **Boss kills:** if you lead the raid, the addon offers the award after each kill. Nothing is given until you confirm.
 - **Undo:** right-click an entry in the DKP log.
 
 Entries are never overwritten, so two officers can award at the same moment without losing anything.
 
+## Live bidding (DKP guilds)
+
+1. An officer in the raid clicks **Start bidding** on the raid page, or types `/guildwright bid`, and shift-clicks the item.
+2. A bidding window opens for everyone in the group who has the addon. Raiders without it can whisper the officer a number.
+3. The highest bid wins, and nobody can bid more than they have. A bid in the last 10 seconds extends the time to 10 seconds.
+4. When time is up, the officer clicks **Charge** to take the DKP, then hands out the item as usual. If the winner backs out, right-click their bid to remove it and the next bidder wins.
+
+Everyone needs version 1.3.0 or later to see the window. Closed it by accident? `/guildwright bid` brings it back.
+
 ## Commands
 
-`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `bank`, `settings`, `minimap`, `sync`
+`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `bank`, `settings`, `bid`, `minimap`, `sync`
 
 ## Who can do what
 

@@ -119,17 +119,44 @@ function ns.IsOfficer()
 	return me ~= nil and Roster.IsOfficerRank(me.rankIndex)
 end
 
+local function groupUnits()
+	local prefix = IsInRaid() and "raid" or "party"
+	local units = { "player" }
+	for index = 1, GetNumGroupMembers() do
+		units[#units + 1] = prefix .. index
+	end
+	return units
+end
+
+-- The guild member behind a name in the group's chat. Outsiders can share a member's first name,
+-- so this matches players who are really in the group and then checks that player's identity.
+function Roster.FindInGroup(name)
+	name = ns.CleanName(name)
+	if not name then
+		return nil
+	end
+	local lower = name:lower()
+	local match, several
+	for _, unit in ipairs(groupUnits()) do
+		local unitName = UnitExists(unit) and ns.UnitName(unit)
+		local guid = unitName and UnitGUID(unit)
+		if unitName and guid and not ns.IsSecret(guid) then
+			if unitName:lower() == lower then
+				return Roster.byKey[guid] or Roster.byKey[lower]
+			elseif not lower:find(" ") and ns.FirstName(unitName):lower() == lower and guid ~= match then
+				several = match ~= nil
+				match = guid
+			end
+		end
+	end
+	return match and not several and Roster.byKey[match] or nil
+end
+
 -- Guild members in the current party or raid.
 function Roster.InGroup()
 	local found, strangers = {}, 0
-	local size = GetNumGroupMembers()
-	local prefix = IsInRaid() and "raid" or "party"
-	local units = { "player" }
-	for index = 1, size do
-		units[#units + 1] = prefix .. index
-	end
 	local seen = {}
-	for _, unit in ipairs(units) do
+	for _, unit in ipairs(groupUnits()) do
 		if UnitExists(unit) and UnitIsPlayer(unit) then
 			local guid = UnitGUID(unit)
 			local member

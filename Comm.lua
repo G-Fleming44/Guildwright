@@ -348,6 +348,8 @@ function Comm.CleanSettings(settings)
 	for _, key in ipairs({ "onTime", "boss", "finish", "decay" }) do
 		clean[key] = ns.ToInt(settings[key], 0, key == "decay" and 100 or 100000)
 	end
+	clean.minBid = ns.ToInt(settings.minBid, 1, 100000)
+	clean.bidTime = ns.ToInt(settings.bidTime, 10, 600)
 	for tab, shared in pairs(type(settings.bankTabs) == "table" and settings.bankTabs or {}) do
 		tab = ns.ToInt(tab, 1, 8)
 		if tab and shared then

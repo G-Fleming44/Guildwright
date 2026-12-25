@@ -391,6 +391,12 @@ local function createDetail(frame)
 	end)
 	detail.link:SetPoint("TOPRIGHT", 0, -22)
 
+	-- Same corner as the softres.it link, which only soft reserve guilds see.
+	detail.bidding = UI.Button(detail, "", 110, function()
+		ns.OpenBidding()
+	end)
+	detail.bidding:SetPoint("TOPRIGHT", 0, -22)
+
 	detail.roles = UI.Segments(detail, { { "T", "Tank" }, { "H", "Healer" }, { "D", "Damage" } }, 78, function()
 		return myRole
 	end, function(role)
@@ -475,6 +481,9 @@ local function drawDetail(detail, raid)
 	detail.info:SetText(("%s, %s"):format(date("%a %d %b, %H:%M", raid.t), Raids.Instance(raid.inst).name))
 	detail.note:SetText(raid.note ~= "" and raid.note or "Created by " .. raid.by)
 	detail.link:SetShown(not dkp and raid.url ~= "")
+	local running = ns.Bidding.View() ~= nil
+	detail.bidding:SetShown(dkp and (officer or running))
+	detail.bidding:SetLabel(running and "Show bidding" or "Start bidding")
 
 	local mine = Raids.MySignup(raid.id)
 	if mine then
@@ -518,6 +527,10 @@ local function drawDetail(detail, raid)
 	detail.bar.lock:SetLabel(raid.state == "open" and "Lock" or "Reopen")
 	detail.bar.cancel:SetLabel(raid.state == "cancelled" and "Delete" or "Cancel")
 end
+
+ns.On("BIDDING", function()
+	ns.Debounce("biddingButton", 0.2, ns.RefreshPage)
+end)
 
 ns.AddPage({
 	id = "raids",

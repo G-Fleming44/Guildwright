@@ -2,7 +2,7 @@
 ## Title: Guildwright
 ## Notes: Raid calendar, sign-ups, DKP, softres.it reserves and guild bank for your guild.
 ## Author: Your guild
-## Version: 1.2.0
+## Version: 1.3.0
 ## Category: Guild
 ## IconTexture: Interface\Icons\INV_Shirt_GuildTabard_01
 ## SavedVariables: GuildwrightDB
@@ -17,8 +17,10 @@ SoftRes.lua
 Bank.lua
 Comm.lua
 Attendance.lua
+Bidding.lua
 UI.lua
 Dialogs.lua
+BidWindow.lua
 MainWindow.lua
 MinimapButton.lua
 Pages/Calendar.lua
