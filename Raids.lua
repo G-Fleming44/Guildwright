@@ -315,7 +315,7 @@ ns.On("ROSTER_READY", function()
 		if wait and wait > 0 and wait < ns.DAY then
 			local mine = Raids.MySignup(raid.id)
 			ns.Print("%s starts %s. %s", raid.title, date("%A at %H:%M", raid.t),
-				mine and "You're " .. Raids.STATUSES[mine.s]:lower() .. "." or "You haven't signed up yet: /steward raids")
+				mine and "You're " .. Raids.STATUSES[mine.s]:lower() .. "." or "You haven't signed up yet: /guildwright raids")
 		end
 	end)
 end)

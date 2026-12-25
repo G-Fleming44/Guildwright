@@ -341,7 +341,7 @@ local function announce()
 	-- Everyone reads this in their own time zone, so say how long until it starts instead of a clock time.
 	local hours = math.floor((raid.t - GetServerTime()) / 3600 + 0.5)
 	local when = hours >= 48 and ("in %d days"):format(math.floor(hours / 24 + 0.5)) or hours >= 1 and ("in %d hours"):format(hours) or "now"
-	C_ChatInfo.SendChatMessage(("%s starts %s, %d/%d signed up. Sign up with /steward raids%s"):format(
+	C_ChatInfo.SendChatMessage(("%s starts %s, %d/%d signed up. Sign up with /guildwright raids%s"):format(
 		raid.title, when, count.total, raid.size, raid.url ~= "" and " - reserves: " .. raid.url or ""), "GUILD")
 end
 

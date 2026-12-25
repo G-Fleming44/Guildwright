@@ -1,7 +1,7 @@
 -- Namespace, saved data, events and small helpers shared by every file.
 local ADDON, ns = ...
 
-ns.VERSION = "1.1.0"
+ns.VERSION = "1.2.0"
 ns.DAY = 86400
 ns.WEEK = 604800
 
@@ -11,7 +11,7 @@ function ns.Print(text, ...)
 	if select("#", ...) > 0 then
 		text = text:format(...)
 	end
-	print("|cffd9b45bGuild Steward:|r " .. text)
+	print("|cffd9b45bGuildwright:|r " .. text)
 end
 
 -- Values read during restricted content can be "secret": they may be shown but never compared.
@@ -222,10 +222,10 @@ function ns.SelectGuild()
 	end
 	ns.guildName = name
 	if name then
-		local guild = GuildStewardDB.guilds[name]
+		local guild = GuildwrightDB.guilds[name]
 		if type(guild) ~= "table" then
 			guild = {}
-			GuildStewardDB.guilds[name] = guild
+			GuildwrightDB.guilds[name] = guild
 		end
 		for key, value in pairs(newGuild()) do
 			if type(guild[key]) ~= "table" then
@@ -240,14 +240,30 @@ function ns.SelectGuild()
 	ns.Changed()
 end
 
+local function copyTable(source)
+	local copy = {}
+	for key, value in pairs(source) do
+		copy[key] = type(value) == "table" and copyTable(value) or value
+	end
+	return copy
+end
+
 ns.RegisterEvent("ADDON_LOADED", function(name)
 	if name ~= ADDON then
 		return
 	end
-	if type(GuildStewardDB) ~= "table" then
-		GuildStewardDB = {}
+	if type(GuildwrightDB) ~= "table" then
+		-- The addon was called Guild Steward before 1.2.0. The game keeps saved data per addon folder,
+		-- so the old data is only visible while the old folder is still installed.
+		local old = _G.GuildStewardDB
+		if type(old) == "table" and type(old.guilds) == "table" then
+			GuildwrightDB = copyTable(old)
+			ns.movedData = true
+		else
+			GuildwrightDB = {}
+		end
 	end
-	local db = GuildStewardDB
+	local db = GuildwrightDB
 	db.version = 1
 	db.guilds = type(db.guilds) == "table" and db.guilds or {}
 	db.options = type(db.options) == "table" and db.options or {}
@@ -267,6 +283,9 @@ ns.RegisterEvent("PLAYER_LOGIN", function()
 	if IsInGuild() then
 		C_GuildInfo.GuildRoster()
 	end
+	if ns.movedData then
+		ns.Print("Your Guild Steward data has been copied over. Log out once to save it, then delete the old GuildSteward folder.")
+	end
 end)
 
 ns.RegisterEvent("PLAYER_GUILD_UPDATE", function()
@@ -278,9 +297,9 @@ end)
 
 -- ---------------------------------------------------------------- slash command
 
-SLASH_GUILDSTEWARD1 = "/steward"
-SLASH_GUILDSTEWARD2 = "/gst"
-SlashCmdList.GUILDSTEWARD = function(text)
+SLASH_GUILDWRIGHT1 = "/guildwright"
+SLASH_GUILDWRIGHT2 = "/gwr"
+SlashCmdList.GUILDWRIGHT = function(text)
 	text = strtrim(text or ""):lower()
 	if text == "sync" then
 		ns.Comm.SayHello(true)
@@ -290,10 +309,10 @@ SlashCmdList.GUILDSTEWARD = function(text)
 	elseif text == "" then
 		ns.ToggleWindow()
 	elseif not ns.OpenPage(text) then
-		ns.Print("Commands: /steward, /steward calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp," or "")
+		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp," or "")
 	end
 end
 
-function GuildSteward_OnCompartmentClick()
+function Guildwright_OnCompartmentClick()
 	ns.ToggleWindow()
 end

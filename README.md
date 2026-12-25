@@ -1,16 +1,26 @@
-# Guild Steward
+# Guildwright
 
 Raid calendar, sign-ups, DKP, softres.it reserves and guild bank for World of Warcraft: Forever (interface 16001).
 
 ## Install
 
-1. Download `GuildSteward.zip` from the Releases page, unzip it, and put the `GuildSteward` folder in `World of Warcraft\_forever_\Interface\AddOns\`.
+1. Download `Guildwright.zip` from the Releases page, unzip it, and put the `Guildwright` folder in `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Restart the game completely. A reload doesn't pick up a new folder.
-3. Type `/steward`, or click the Guild Steward button on the minimap.
+3. Type `/guildwright`, or click the Guildwright button on the minimap.
 
-Drag the minimap button to move it, or hide it with `/steward minimap`. Drag the bottom right corner of the window to resize it; right-click the corner for the normal size.
+Drag the minimap button to move it, or hide it with `/guildwright minimap`. Drag the bottom right corner of the window to resize it; right-click the corner for the normal size.
 
 Everyone who wants to sign up in game or see DKP needs the addon. At least one officer with it must be online for data to sync.
+
+### Coming from Guild Steward
+
+This addon used to be called Guild Steward. To keep your data:
+
+1. Leave the old `GuildSteward` folder in place and add the `Guildwright` folder next to it.
+2. Log in once. A chat message confirms that your data was copied.
+3. Log out, then delete the old `GuildSteward` folder.
+
+The two versions don't sync with each other, so switch as a guild.
 
 ## First steps for the guild master
 
@@ -42,7 +52,7 @@ Entries are never overwritten, so two officers can award at the same moment with
 
 ## Commands
 
-`/steward` (or `/gst`), and `/steward calendar`, `raids`, `members`, `dkp`, `bank`, `settings`, `minimap`, `sync`
+`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `bank`, `settings`, `minimap`, `sync`
 
 ## Who can do what
 

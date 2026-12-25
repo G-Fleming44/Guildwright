@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Renamed from Guild Steward to Guildwright. The commands are now `/guildwright` and `/gwr`.
+- Data from Guild Steward is copied over at the first login if the old folder is still installed.
+- Doesn't sync with Guild Steward, so the whole guild should switch together.
+
 ## 1.1.0
 
 - The window can be resized by dragging its bottom right corner.
