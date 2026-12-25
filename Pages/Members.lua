@@ -2,7 +2,7 @@
 local _, ns = ...
 
 local UI, C = ns.UI, ns.UI.Color
-local Roster, DKP = ns.Roster, ns.DKP
+local Roster, DKP, Attendance = ns.Roster, ns.DKP, ns.Attendance
 
 local search, onlineOnly = "", false
 local chosen = {}
@@ -23,14 +23,15 @@ end
 
 local function memberMenu(row, member)
 	local dkp = ns.UsesDKP()
-	if not dkp and not canContact(member) then
-		return
-	end
 	MenuUtil.CreateContextMenu(row, function(_, root)
 		root:CreateTitle(member.name)
 		if dkp then
 			root:CreateButton("DKP history", function()
 				ns.ShowHistory(member.key)
+			end)
+		else
+			root:CreateButton("Loot history", function()
+				ns.ShowLoot(member.key)
 			end)
 		end
 		if canContact(member) then
@@ -97,7 +98,22 @@ local function points(title, width, field)
 	}
 end
 
-local NOTE_WIDTH, POINTS_WIDTH = 122, 180
+local NOTE_WIDTH, POINTS_WIDTH = 98, 180
+
+local raidsColumn = {
+	title = "Raids",
+	width = 50,
+	align = "RIGHT",
+	descending = true,
+	value = function(member)
+		return (Attendance.Get(member.key))
+	end,
+	draw = function(cell, member)
+		local attended, nights = Attendance.Get(member.key)
+		cell:SetText(nights > 0 and ("%d/%d"):format(attended, nights) or "")
+		cell:SetTextColor(unpack(member.online and C.text or C.dim))
+	end,
+}
 
 local function memberTable(frame, dkp)
 	local columns = {
@@ -112,11 +128,11 @@ local function memberTable(frame, dkp)
 				cell:SetAlpha(member.online and 1 or 0.55)
 			end,
 		},
-		plain("Level", 50, "level", C.text),
-		plain("Rank", 118, "rank", C.text),
+		plain("Level", 46, "level", C.text),
+		plain("Rank", 106, "rank", C.text),
 		{
 			title = "Zone or last seen",
-			width = 158,
+			width = 148,
 			value = function(member)
 				return member.online and -1 or member.offlineHours
 			end,
@@ -126,6 +142,7 @@ local function memberTable(frame, dkp)
 			end,
 		},
 		plain("Note", dkp and NOTE_WIDTH or NOTE_WIDTH + POINTS_WIDTH, "note", C.dim),
+		raidsColumn,
 	}
 	if dkp then
 		tinsert(columns, points("DKP", 62, "now"))
@@ -162,11 +179,19 @@ local function memberTable(frame, dkp)
 			if member.note ~= "" then
 				GameTooltip:AddLine(member.note, 0.9, 0.9, 0.9, true)
 			end
+			local professions = ns.Professions.Text(member.key)
+			if professions ~= "" then
+				GameTooltip:AddLine(professions, 0.9, 0.9, 0.9, true)
+			end
+			local attended, nights = Attendance.Get(member.key)
+			if nights > 0 then
+				GameTooltip:AddLine(("Came to %d of %d raid nights in the last %d days"):format(attended, nights, Attendance.DAYS), 0.8, 0.8, 0.8, true)
+			end
 			local hint
 			if dkp then
 				hint = ns.IsOfficer() and "Click to choose, right-click for more" or "Click for DKP history, right-click for more"
-			elseif canContact(member) then
-				hint = "Right-click to whisper or invite"
+			else
+				hint = canContact(member) and "Right-click for loot, whisper or invite" or "Right-click for loot history"
 			end
 			if hint then
 				GameTooltip:AddLine(hint, 0.6, 0.62, 0.67)
@@ -184,7 +209,7 @@ ns.AddPage({
 	title = "Members",
 	create = function(frame)
 		frame.search = UI.Input(frame, 220, {
-			hint = "Search name, rank or note",
+			hint = "Search name, note or profession",
 			onChange = function(text, byUser)
 				search = text:lower()
 				if byUser then
@@ -220,7 +245,7 @@ ns.AddPage({
 		local list, online = {}, 0
 		for _, member in ipairs(Roster.list) do
 			online = online + (member.online and 1 or 0)
-			local text = (member.name .. " " .. member.rank .. " " .. member.note):lower()
+			local text = (member.name .. " " .. member.rank .. " " .. member.note .. " " .. ns.Professions.Text(member.key)):lower()
 			if (not onlineOnly or member.online) and (search == "" or text:find(search, 1, true)) then
 				list[#list + 1] = member
 			end

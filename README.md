@@ -1,6 +1,6 @@
 # Guildwright
 
-Raid calendar, sign-ups, DKP, softres.it reserves and guild bank for World of Warcraft: Forever (interface 16001).
+Raid calendar, sign-ups, attendance, DKP, softres.it reserves, loot log and guild bank for World of Warcraft: Forever (interface 16001).
 
 ## Install
 
@@ -39,11 +39,25 @@ Addons can't open websites, so reserves arrive by copy and paste:
 
 Reserves are matched by full name, or by first name when only one person has it. Rows marked "Not in guild" can be linked by hand: right-click, "This is...".
 
+**Loot log:** epic items that guild members get in a scheduled raid are logged automatically, with a mark when the item was reserved. If an item is traded on, an officer can right-click it to correct the owner or remove it. Guilds using DKP have the DKP log instead.
+
+## Attendance
+
+Once a scheduled raid has started, everyone in the raid group is recorded automatically, as long as an officer with the addon is in it. Players on the bench count as having come.
+
+- **Raid page:** shows who was there and who signed up but wasn't. Officers can right-click a player to correct it.
+- **Members page:** the Raids column shows how many raid nights each member came to in the last 60 days. Raids that start within six hours of each other count as one night.
+
+## Professions
+
+The addon shares your two main professions with the guild. Search the Members page for a profession, or point at a member to see theirs.
+
 ## DKP
 
 This part only shows while the guild's loot system is DKP. Switching to soft reserve hides it everywhere and keeps the balances, so switching back restores them.
 
 - **Award:** raid page, Members page (click members to choose them) or DKP log.
+- **Bench:** when players are on the bench, the award window can include them with your group.
 - **Charge for loot:** right-click a player, "Charge DKP for an item", then shift-click the item.
 - **Bidding:** see below.
 - **Boss kills:** if you lead the raid, the addon offers the award after each kill. Nothing is given until you confirm.
@@ -62,9 +76,9 @@ Everyone needs version 1.3.0 or later to see the window. Closed it by accident? 
 
 ## Commands
 
-`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `bank`, `settings`, `bid`, `minimap`, `sync`
+`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `loot`, `bank`, `settings`, `bid`, `minimap`, `sync`
 
 ## Who can do what
 
-Raids, DKP, reserves, settings and bank tabs are only accepted from officer ranks, checked against the guild roster on every player's computer. Members can only sign up themselves.
+Raids, DKP, reserves, attendance, loot, settings and bank tabs are only accepted from officer ranks, checked against the guild roster on every player's computer. Members can only sign up themselves and share their own professions.
 

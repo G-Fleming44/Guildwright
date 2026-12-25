@@ -63,6 +63,37 @@ function Raids.Current()
 	end
 end
 
+-- The scheduled raid this group is doing: it has started (or will within "early" seconds) and is mostly
+-- guild members. With two raids at once, it's the one more of this group signed up for.
+function Raids.Running(early)
+	local inside, kind = IsInInstance()
+	if not IsInGroup() or (inside and (kind == "pvp" or kind == "arena")) then
+		return nil
+	end
+	local keys, strangers = ns.Roster.InGroup()
+	if strangers > #keys then
+		return nil
+	end
+	local now, best, most = GetServerTime(), nil, -1
+	for _, raid in ipairs(Raids.List()) do
+		local current = raid.t - (early or 0) <= now and raid.t + 8 * 3600 > now and raid.state ~= "cancelled"
+		-- A dungeon group after the raid isn't the raid.
+		if current and (raid.size <= 5 or (IsInRaid() and not (inside and kind == "party"))) then
+			local count = 0
+			for _, key in ipairs(keys) do
+				local signup = Raids.Signups(raid.id)[key]
+				if signup and not signup.x and signup.s ~= "out" then
+					count = count + 1
+				end
+			end
+			if count >= most then
+				best, most = raid, count
+			end
+		end
+	end
+	return best
+end
+
 local STATES = { open = true, locked = true, cancelled = true, deleted = true }
 
 function Raids.Validate(raid)
@@ -232,6 +263,17 @@ function Raids.Count(raidID)
 	return count
 end
 
+-- Members an officer put on the bench.
+function Raids.Bench(raidID)
+	local keys = {}
+	for key, signup in pairs(Raids.Signups(raidID)) do
+		if not signup.x and signup.s == "bench" then
+			keys[#keys + 1] = key
+		end
+	end
+	return keys
+end
+
 -- Drop raids that ended long ago; DKP history is kept separately and is not touched.
 function Raids.Prune()
 	local limit = GetServerTime() - KEEP
@@ -240,6 +282,11 @@ function Raids.Prune()
 			ns.guild.raids[id] = nil
 			ns.guild.signups[id] = nil
 			ns.guild.reserves[id] = nil
+		end
+	end
+	for id, record in pairs(ns.guild.attendance) do
+		if (record.t or 0) < limit then
+			ns.guild.attendance[id] = nil
 		end
 	end
 end
@@ -305,6 +352,9 @@ ns.On("GUILD_SELECTED", function()
 	end
 end)
 
+local SOON = 15 * 60
+local reminded = {} -- raids whose start has already been mentioned
+
 ns.On("ROSTER_READY", function()
 	C_Timer.After(20, function()
 		if not ns.guild or not ns.options.reminders then
@@ -312,10 +362,30 @@ ns.On("ROSTER_READY", function()
 		end
 		local raid = Raids.Current()
 		local wait = raid and raid.t - GetServerTime()
-		if wait and wait > 0 and wait < ns.DAY then
+		if wait and wait > 0 and wait < ns.DAY and not reminded[raid.id] then
+			reminded[raid.id] = wait <= SOON
 			local mine = Raids.MySignup(raid.id)
 			ns.Print("%s starts %s. %s", raid.title, date("%A at %H:%M", raid.t),
 				mine and "You're " .. Raids.STATUSES[mine.s]:lower() .. "." or "You haven't signed up yet: /guildwright raids")
+		end
+	end)
+end)
+
+-- A last call for everyone who said they'd come.
+ns.RegisterEvent("PLAYER_LOGIN", function()
+	C_Timer.NewTicker(30, function()
+		if not ns.guild or not ns.Roster.ready or not ns.options.reminders then
+			return
+		end
+		for _, raid in ipairs(Raids.List()) do
+			local wait = raid.t - GetServerTime()
+			local mine = wait > 0 and wait <= SOON and raid.state ~= "cancelled" and not reminded[raid.id] and Raids.MySignup(raid.id)
+			if mine and mine.s ~= "out" then
+				reminded[raid.id] = true
+				local minutes = math.ceil(wait / 60)
+				ns.Print("%s starts in %d %s. You're %s.", raid.title, minutes, minutes == 1 and "minute" or "minutes",
+					mine.s == "in" and "signed up as " .. Raids.ROLES[mine.r]:lower() or Raids.STATUSES[mine.s]:lower())
+			end
 		end
 	end)
 end)

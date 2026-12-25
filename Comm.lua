@@ -2,8 +2,8 @@
 --
 -- Everyone says hello at login with a digest of what they already have; one online officer
 -- answers with whatever is missing. Trust follows the guild roster: raids, DKP, reserves,
--- settings and bank tabs are only accepted from officers, and a member can only sign up
--- themselves. The sender's name comes from the server, so it can't be faked.
+-- attendance, loot, settings and bank tabs are only accepted from officers, and a member can only sign up
+-- themselves and share their own professions. The sender's name comes from the server, so it can't be faked.
 local _, ns = ...
 
 local Comm = {}
@@ -109,19 +109,65 @@ local function signupHash(raidID)
 	return count .. "." .. sum
 end
 
-local function ledgerDigest()
-	local weeks = {}
-	for id, entry in pairs(ns.guild.ledger) do
-		local week = tostring(math.floor(entry.t / ns.WEEK))
-		local digest = weeks[week] or { 0, 0 }
-		weeks[week] = digest
+-- Records are compared in groups, so only the groups that differ are sent. each(add) calls add(group, text)
+-- for every record; the result is { [group] = "count.sum" }.
+local function groupDigest(each)
+	local groups = {}
+	each(function(group, text)
+		local digest = groups[group] or { 0, 0 }
+		groups[group] = digest
 		digest[1] = digest[1] + 1
-		digest[2] = (digest[2] + ns.Hash(id)) % 2147483647
+		digest[2] = (digest[2] + ns.Hash(text)) % 2147483647
+	end)
+	for group, digest in pairs(groups) do
+		groups[group] = digest[1] .. "." .. digest[2]
 	end
-	for week, digest in pairs(weeks) do
-		weeks[week] = digest[1] .. "." .. digest[2]
-	end
-	return weeks
+	return groups
+end
+
+local function weekOf(time)
+	return tostring(math.floor(time / ns.WEEK))
+end
+
+local function ledgerDigest()
+	return groupDigest(function(add)
+		for id, entry in pairs(ns.guild.ledger) do
+			add(weekOf(entry.t), id)
+		end
+	end)
+end
+
+local function attendanceDigest()
+	return groupDigest(function(add)
+		ns.Attendance.Each(function(id, record)
+			for key, revision in pairs(record.p) do
+				add(weekOf(record.t), id .. key .. revision)
+			end
+		end)
+	end)
+end
+
+local function lootDigest()
+	return groupDigest(function(add)
+		for id, entry in pairs(ns.guild.loot) do
+			add(weekOf(entry.t), id .. entry.v)
+		end
+	end)
+end
+
+local function professionGroup(key)
+	return tostring(ns.Hash(key) % 8)
+end
+
+-- Only current members: everyone has the same list of those.
+local function professionDigest()
+	return groupDigest(function(add)
+		for key, record in pairs(ns.guild.professions) do
+			if ns.Roster.byKey[key] then
+				add(professionGroup(key), key .. record.t)
+			end
+		end
+	end)
 end
 
 local function isRecent(raid)
@@ -130,7 +176,10 @@ end
 
 local function digest()
 	local guild = ns.guild
-	local result = { p = guild.perm.rev, s = guild.settings.rev, r = {}, u = {}, q = {}, b = {}, l = ledgerDigest() }
+	local result = {
+		p = guild.perm.rev, s = guild.settings.rev, r = {}, u = {}, q = {}, b = {},
+		l = ledgerDigest(), a = attendanceDigest(), o = lootDigest(), f = professionDigest(),
+	}
 	for id, raid in pairs(guild.raids) do
 		if isRecent(raid) then
 			result.r[id] = raid.rev
@@ -182,10 +231,31 @@ local function missingFrom(theirs)
 		end
 	end
 	local weeks = ledgerDigest()
-	for id, entry in pairs(guild.ledger) do
-		local week = tostring(math.floor(entry.t / ns.WEEK))
+	for _, entry in pairs(guild.ledger) do
+		local week = weekOf(entry.t)
 		if weeks[week] ~= theirs.l[week] then
 			put("ledger", nil, entry)
+		end
+	end
+	weeks = attendanceDigest()
+	ns.Attendance.Each(function(id, record)
+		local week = weekOf(record.t)
+		if weeks[week] ~= theirs.a[week] then
+			put("attendance", id, record)
+		end
+	end)
+	weeks = lootDigest()
+	for _, entry in pairs(guild.loot) do
+		local week = weekOf(entry.t)
+		if weeks[week] ~= theirs.o[week] then
+			put("loot", nil, entry)
+		end
+	end
+	local groups = professionDigest()
+	for key, record in pairs(guild.professions) do
+		local group = professionGroup(key)
+		if ns.Roster.byKey[key] and groups[group] ~= theirs.f[group] then
+			put("professions", key, record)
 		end
 	end
 	if ns.IsOfficer() then
@@ -217,14 +287,11 @@ local function hasNews(theirs)
 			return true
 		end
 	end
-	for week, value in pairs(theirs.l) do
-		if mine.l[week] ~= value then
-			return true
-		end
-	end
-	for id, value in pairs(theirs.u) do
-		if mine.u[id] ~= value then
-			return true
+	for _, field in ipairs({ "l", "u", "a", "o", "f" }) do
+		for group, value in pairs(theirs[field]) do
+			if mine[field][group] ~= value then
+				return true
+			end
 		end
 	end
 	return false
@@ -234,7 +301,10 @@ local function cleanDigest(value)
 	if type(value) ~= "table" then
 		return nil
 	end
-	for _, field in ipairs({ "r", "u", "q", "b", "l" }) do
+	for _, field in ipairs({ "a", "o", "f" }) do
+		value[field] = value[field] or {} -- 1.3.0 doesn't have these
+	end
+	for _, field in ipairs({ "r", "u", "q", "b", "l", "a", "o", "f" }) do
 		if type(value[field]) ~= "table" then
 			return nil
 		end
@@ -267,7 +337,7 @@ local askedAbout = {} -- how often another player's digest made us say hello aga
 
 local function digestToken(value)
 	local parts = { value.p, value.s }
-	for _, field in ipairs({ "r", "u", "q", "l" }) do
+	for _, field in ipairs({ "r", "u", "q", "l", "a", "o", "f" }) do
 		local keys = {}
 		for id in pairs(value[field]) do
 			keys[#keys + 1] = tostring(id)
@@ -314,9 +384,17 @@ local function onHello(sender, theirs)
 				mine[id] = { [me.key] = signup }
 			end
 		end
-		if mine and not ns.IsOfficer() then
+		-- The same goes for our professions.
+		local professions = me and ns.guild.professions[me.key]
+		local group = professions and professionGroup(me.key)
+		if group and professionDigest()[group] ~= theirs.f[group] then
+			professions = { [me.key] = professions }
+		else
+			professions = nil
+		end
+		if (mine or professions) and not ns.IsOfficer() then
 			C_Timer.After(2 + math.random() * 10, function()
-				Comm.Share({ signups = mine })
+				Comm.Share({ signups = mine, professions = professions })
 			end)
 		end
 		-- The officer knows things we don't: ask, but give up if asking doesn't help.
@@ -390,8 +468,19 @@ local function onData(sender, records)
 		for _, entry in pairs(type(records.ledger) == "table" and records.ledger or {}) do
 			changed = ns.DKP.Merge(entry) or changed
 		end
+		for id, record in pairs(type(records.attendance) == "table" and records.attendance or {}) do
+			changed = ns.Attendance.Merge(id, record) or changed
+		end
+		for _, entry in pairs(type(records.loot) == "table" and records.loot or {}) do
+			changed = ns.Loot.Merge(entry) or changed
+		end
 		if records.bank then
 			changed = ns.Bank.Merge(records.bank) or changed
+		end
+	end
+	for key, record in pairs(type(records.professions) == "table" and records.professions or {}) do
+		if officer or key == sender.key then
+			changed = ns.Professions.Merge(key, record) or changed
 		end
 	end
 	for id, signups in pairs(type(records.signups) == "table" and records.signups or {}) do

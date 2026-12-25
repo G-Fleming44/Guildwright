@@ -2,7 +2,7 @@
 local _, ns = ...
 
 local UI, C = ns.UI, ns.UI.Color
-local Raids, Roster, DKP, SoftRes = ns.Raids, ns.Roster, ns.DKP, ns.SoftRes
+local Raids, Roster, DKP, SoftRes, Attendance = ns.Raids, ns.Roster, ns.DKP, ns.SoftRes, ns.Attendance
 
 local LIST_W = 228
 local DETAIL_W = UI.PAGE_WIDTH - LIST_W - 12 -- 568
@@ -22,10 +22,11 @@ end
 
 -- ---------------------------------------------------------------- roster rows
 
--- One row per sign-up. With soft reserves, also one per reserve whose player hasn't signed up.
+-- One row per sign-up, and one per player who came without signing up. With soft reserves, also one per
+-- reserve whose player did neither.
 local function buildRows(raid)
 	local rows, index = {}, not ns.UsesDKP() and SoftRes.Index(raid.id) or nil
-	local used = {}
+	local used, present = {}, Attendance.Present(raid.id)
 	for key, signup in pairs(Raids.Signups(raid.id)) do
 		if not signup.x then
 			local name, class = Roster.Name(key)
@@ -39,7 +40,16 @@ local function buildRows(raid)
 				class = class,
 				signup = signup,
 				reserve = index and index.byMember[key] or nil,
+				recorded = present ~= nil,
+				there = Attendance.WasThere(raid.id, key),
 			}
+		end
+	end
+	for _, key in ipairs(present or {}) do
+		if not used[key] then
+			local name, class = Roster.Name(key)
+			used[key] = true
+			rows[#rows + 1] = { key = key, name = name, class = class, reserve = index and index.byMember[key] or nil, recorded = true, there = true }
 		end
 	end
 	if index then
@@ -104,6 +114,12 @@ local function rowMenu(row, item)
 				ns.Dialogs.Award({ raidID = raidID, keys = { item.key }, target = "chosen" })
 			end)
 		end
+		local raid = Raids.Get(raidID)
+		if raid and raid.t <= GetServerTime() then
+			root:CreateButton(item.there and "Wasn't at the raid" or "Was at the raid", function()
+				Attendance.Set(raidID, item.key, not item.there)
+			end)
+		end
 		root:CreateButton("Whisper", function()
 			ChatFrameUtil.SendTell(ns.TargetName(item.name))
 		end)
@@ -155,7 +171,14 @@ local COMMON = {
 		width = 96,
 		value = roleRank,
 		draw = function(cell, item)
-			if item.signup then
+			local status = item.signup and item.signup.s
+			if item.there and status ~= "bench" then
+				cell:SetText("Was there")
+				cell:SetTextColor(unpack(C.good))
+			elseif item.recorded and status == "in" then
+				cell:SetText("Not there")
+				cell:SetTextColor(unpack(C.bad))
+			elseif item.signup then
 				cell:SetText(Raids.STATUSES[item.signup.s])
 				cell:SetTextColor(unpack(UI.STATUS_COLOR[item.signup.s]))
 			else

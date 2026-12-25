@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Attendance is recorded by itself while an officer with the addon is in the raid. See it on the raid page and in the Members list.
+- Loot log for soft reserve guilds: who got which epic, and whether they had reserved it.
+- Professions: search the Members page for "alchemy" to find your alchemists.
+- DKP can be awarded to your group and the bench together.
+- A chat reminder 15 minutes before a raid you signed up for.
+
 ## 1.3.0
 
 - Live DKP bidding. An officer starts it for an item, raiders bid in a pop-up or by whisper, and the winner is charged once the officer confirms.

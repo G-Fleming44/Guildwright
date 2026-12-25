@@ -1,7 +1,7 @@
 -- Namespace, saved data, events and small helpers shared by every file.
 local ADDON, ns = ...
 
-ns.VERSION = "1.3.0"
+ns.VERSION = "1.4.0"
 ns.DAY = 86400
 ns.WEEK = 604800
 
@@ -193,6 +193,9 @@ local function newGuild()
 		raids = {},
 		signups = {},
 		reserves = {},
+		attendance = {},
+		loot = {},
+		professions = {},
 		names = {},
 		bank = nil,
 	}
@@ -314,7 +317,7 @@ SlashCmdList.GUILDWRIGHT = function(text)
 	elseif text == "" then
 		ns.ToggleWindow()
 	elseif not ns.OpenPage(text) then
-		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp, bid," or "")
+		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp, bid," or " loot,")
 	end
 end
 

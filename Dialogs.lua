@@ -185,7 +185,7 @@ function Dialogs.Award(options)
 			else
 				award.ok:SetLabel(("Take %d DKP from %d players"):format(-amount, #keys))
 			end
-			local strangers = award.target == "group" and award.strangers or 0
+			local strangers = (award.target == "group" or award.target == "bench") and award.strangers or 0
 			award.note:SetText(strangers > 0 and ("%d players in the group aren't guild members and won't get DKP."):format(strangers)
 				or "A negative number takes DKP away.")
 		end
@@ -199,6 +199,23 @@ function Dialogs.Award(options)
 		tinsert(award.choices, { "chosen", label })
 	end
 	tinsert(award.choices, { "group", ("Guild members in my group (%d)"):format(#group) })
+	-- Many guilds pay the players they asked to wait outside.
+	local running = not options.raidID and ns.Raids.Running()
+	local bench = ns.Raids.Bench(options.raidID or (running and running.id))
+	if #bench > 0 then
+		local both, inGroup = {}, {}
+		for _, key in ipairs(group) do
+			both[#both + 1] = key
+			inGroup[key] = true
+		end
+		for _, key in ipairs(bench) do
+			if not inGroup[key] then
+				both[#both + 1] = key
+			end
+		end
+		award.keys.bench = both
+		tinsert(award.choices, { "bench", ("My group and the bench (%d)"):format(#both) })
+	end
 	if options.raidID then
 		local signed = {}
 		for key, signup in pairs(ns.Raids.Signups(options.raidID)) do

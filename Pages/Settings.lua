@@ -100,7 +100,7 @@ ns.AddPage({
 		title:SetText("Just for me")
 		frame.options = {
 			option(mine, "mondayFirst", "Start the week on Monday", -48),
-			option(mine, "reminders", "Remind me of today's raid at login", -76),
+			option(mine, "reminders", "Remind me about raids", -76),
 			option(mine, "reserveTooltips", "Show who reserved an item in tooltips", -104),
 			option(mine, "bossPrompt", "Offer to award DKP after boss kills", -132),
 		}
