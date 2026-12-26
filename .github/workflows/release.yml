@@ -1,4 +1,4 @@
-# Pushing a tag such as v1.2.0 publishes a release with an installable Guildwright.zip.
+# Pushing a tag such as v1.2.0 publishes a release with an installable Gonfalon.zip.
 name: Release
 on:
   push:
@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tag matches the TOC version
         run: |
-          grep -qxF "## Version: ${GITHUB_REF_NAME#v}" Guildwright.toc
+          grep -qxF "## Version: ${GITHUB_REF_NAME#v}" Gonfalon.toc
       - name: Build the zip
-        run: git archive --format=zip --prefix=Guildwright/ -o Guildwright.zip HEAD
+        run: git archive --format=zip --prefix=Gonfalon/ -o Gonfalon.zip HEAD
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Guildwright.zip --title "Guildwright ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed."
+        run: gh release create "$GITHUB_REF_NAME" Gonfalon.zip --title "Gonfalon ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md for what changed."

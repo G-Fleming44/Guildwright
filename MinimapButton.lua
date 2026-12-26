@@ -19,7 +19,7 @@ local function followCursor()
 end
 
 local function create()
-	button = CreateFrame("Button", "GuildwrightMinimapButton", Minimap)
+	button = CreateFrame("Button", "GonfalonMinimapButton", Minimap)
 	button:SetSize(31, 31)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel(8)
@@ -56,7 +56,7 @@ local function create()
 	end)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:SetText("Guildwright", 1, 1, 1)
+		GameTooltip:SetText("Gonfalon", 1, 1, 1)
 		GameTooltip:AddLine("Click to open, drag to move", 0.8, 0.8, 0.8)
 		GameTooltip:Show()
 	end)
@@ -69,7 +69,7 @@ end
 function ns.ToggleMinimapButton()
 	ns.options.hideMinimap = not ns.options.hideMinimap
 	button:SetShown(not ns.options.hideMinimap)
-	ns.Print(ns.options.hideMinimap and "Minimap button hidden. Type /guildwright minimap to bring it back." or "Minimap button shown.")
+	ns.Print(ns.options.hideMinimap and "Minimap button hidden. Type /gonfalon minimap to bring it back." or "Minimap button shown.")
 end
 
 ns.RegisterEvent("PLAYER_LOGIN", function()

@@ -174,7 +174,7 @@ local function createGrip()
 end
 
 local function createWindow()
-	window = CreateFrame("Frame", "GuildwrightWindow", UIParent)
+	window = CreateFrame("Frame", "GonfalonWindow", UIParent)
 	ns.window = window
 	window:SetSize(WIDTH, HEIGHT)
 	local saved = ns.options.position
@@ -229,7 +229,7 @@ local function createWindow()
 		page.button = sideButton(page)
 	end
 	current = order[1]
-	tinsert(UISpecialFrames, "GuildwrightWindow")
+	tinsert(UISpecialFrames, "GonfalonWindow")
 	window:Hide()
 	window:SetScript("OnShow", function()
 		if IsInGuild() then

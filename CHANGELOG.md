@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Renamed from Guildwright to Gonfalon, because another addon already uses that name. The commands are now `/gonfalon` and `/gon`.
+- Data from Guildwright or Guild Steward is copied over at the first login if the old folder is still installed.
+- Doesn't sync with Guildwright, so the whole guild should switch together.
+
 ## 1.4.0
 
 - Attendance is recorded by itself while an officer with the addon is in the raid. See it on the raid page and in the Members list.

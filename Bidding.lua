@@ -14,7 +14,7 @@ local _, ns = ...
 local Bidding = {}
 ns.Bidding = Bidding
 
-local PREFIX = "GuildwrightBid"
+local PREFIX = "GonfalonBid"
 local EXTEND = 10 -- a bid in the last seconds leaves at least this much time to answer it
 local HEARTBEAT = 8 -- repeats the state for anyone who reloaded or joined late
 
@@ -177,7 +177,7 @@ function Bidding.Start(link, lowest, seconds)
 	}
 	view = nil
 	publish()
-	say(("Bidding on %s: lowest bid %d DKP, %d seconds. Bid in Guildwright or whisper me a number."):format(link, lowest, seconds))
+	say(("Bidding on %s: lowest bid %d DKP, %d seconds. Bid in Gonfalon or whisper me a number."):format(link, lowest, seconds))
 	return true
 end
 

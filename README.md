@@ -1,26 +1,26 @@
-# Guildwright
+# Gonfalon
 
 Raid calendar, sign-ups, attendance, DKP, softres.it reserves, loot log and guild bank for World of Warcraft: Forever (interface 16001).
 
 ## Install
 
-1. Download `Guildwright.zip` from the Releases page, unzip it, and put the `Guildwright` folder in `World of Warcraft\_forever_\Interface\AddOns\`.
+1. Download `Gonfalon.zip` from the Releases page, unzip it, and put the `Gonfalon` folder in `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Restart the game completely. A reload doesn't pick up a new folder.
-3. Type `/guildwright`, or click the Guildwright button on the minimap.
+3. Type `/gonfalon`, or click the Gonfalon button on the minimap.
 
-Drag the minimap button to move it, or hide it with `/guildwright minimap`. Drag the bottom right corner of the window to resize it; right-click the corner for the normal size.
+Drag the minimap button to move it, or hide it with `/gonfalon minimap`. Drag the bottom right corner of the window to resize it; right-click the corner for the normal size.
 
 Everyone who wants to sign up in game or see DKP needs the addon. At least one officer with it must be online for data to sync.
 
-### Coming from Guild Steward
+### Coming from Guildwright or Guild Steward
 
-This addon used to be called Guild Steward. To keep your data:
+Those are this addon's old names. To keep your data:
 
-1. Leave the old `GuildSteward` folder in place and add the `Guildwright` folder next to it.
+1. Leave the old `Guildwright` or `GuildSteward` folder in place and add the `Gonfalon` folder next to it.
 2. Log in once. A chat message confirms that your data was copied.
-3. Log out, then delete the old `GuildSteward` folder.
+3. Log out, then delete the old folder.
 
-The two versions don't sync with each other, so switch as a guild.
+Gonfalon doesn't sync with the old versions, so switch as a guild.
 
 ## First steps for the guild master
 
@@ -67,16 +67,16 @@ Entries are never overwritten, so two officers can award at the same moment with
 
 ## Live bidding (DKP guilds)
 
-1. An officer in the raid clicks **Start bidding** on the raid page, or types `/guildwright bid`, and shift-clicks the item.
+1. An officer in the raid clicks **Start bidding** on the raid page, or types `/gonfalon bid`, and shift-clicks the item.
 2. A bidding window opens for everyone in the group who has the addon. Raiders without it can whisper the officer a number.
 3. The highest bid wins, and nobody can bid more than they have. A bid in the last 10 seconds extends the time to 10 seconds.
 4. When time is up, the officer clicks **Charge** to take the DKP, then hands out the item as usual. If the winner backs out, right-click their bid to remove it and the next bidder wins.
 
-Everyone needs version 1.3.0 or later to see the window. Closed it by accident? `/guildwright bid` brings it back.
+Closed the window by accident? `/gonfalon bid` brings it back.
 
 ## Commands
 
-`/guildwright` (or `/gwr`), and `/guildwright calendar`, `raids`, `members`, `dkp`, `loot`, `bank`, `settings`, `bid`, `minimap`, `sync`
+`/gonfalon` (or `/gon`), and `/gonfalon calendar`, `raids`, `members`, `dkp`, `loot`, `bank`, `settings`, `bid`, `minimap`, `sync`
 
 ## Who can do what
 

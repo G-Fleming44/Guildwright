@@ -1,7 +1,7 @@
 -- Namespace, saved data, events and small helpers shared by every file.
 local ADDON, ns = ...
 
-ns.VERSION = "1.4.0"
+ns.VERSION = "1.5.0"
 ns.DAY = 86400
 ns.WEEK = 604800
 
@@ -11,7 +11,7 @@ function ns.Print(text, ...)
 	if select("#", ...) > 0 then
 		text = text:format(...)
 	end
-	print("|cffd9b45bGuildwright:|r " .. text)
+	print("|cffd9b45bGonfalon:|r " .. text)
 end
 
 -- Values read during restricted content can be "secret": they may be shown but never compared.
@@ -227,10 +227,10 @@ function ns.SelectGuild()
 	end
 	ns.guildName = name
 	if name then
-		local guild = GuildwrightDB.guilds[name]
+		local guild = GonfalonDB.guilds[name]
 		if type(guild) ~= "table" then
 			guild = {}
-			GuildwrightDB.guilds[name] = guild
+			GonfalonDB.guilds[name] = guild
 		end
 		for key, value in pairs(newGuild()) do
 			if type(guild[key]) ~= "table" then
@@ -253,22 +253,37 @@ local function copyTable(source)
 	return copy
 end
 
+-- The addon was called Guildwright before 1.5.0 and Guild Steward before 1.2.0. Other addons use those
+-- names too, so old data is only taken over when it holds this addon's DKP ledger and sign-ups.
+local function isOurs(db)
+	if type(db) == "table" and type(db.guilds) == "table" then
+		for _, guild in pairs(db.guilds) do
+			if type(guild) == "table" and type(guild.ledger) == "table" and type(guild.signups) == "table" then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 ns.RegisterEvent("ADDON_LOADED", function(name)
 	if name ~= ADDON then
 		return
 	end
-	if type(GuildwrightDB) ~= "table" then
-		-- The addon was called Guild Steward before 1.2.0. The game keeps saved data per addon folder,
-		-- so the old data is only visible while the old folder is still installed.
-		local old = _G.GuildStewardDB
-		if type(old) == "table" and type(old.guilds) == "table" then
-			GuildwrightDB = copyTable(old)
-			ns.movedData = true
-		else
-			GuildwrightDB = {}
+	if type(GonfalonDB) ~= "table" then
+		-- The game keeps saved data per addon folder, so the old data is only visible while the old
+		-- folder is still installed.
+		GonfalonDB = {}
+		for _, folder in ipairs({ "Guildwright", "GuildSteward" }) do
+			local old = _G[folder .. "DB"]
+			if isOurs(old) then
+				GonfalonDB = copyTable(old)
+				ns.movedFrom = folder
+				break
+			end
 		end
 	end
-	local db = GuildwrightDB
+	local db = GonfalonDB
 	db.version = 1
 	db.guilds = type(db.guilds) == "table" and db.guilds or {}
 	db.options = type(db.options) == "table" and db.options or {}
@@ -288,8 +303,8 @@ ns.RegisterEvent("PLAYER_LOGIN", function()
 	if IsInGuild() then
 		C_GuildInfo.GuildRoster()
 	end
-	if ns.movedData then
-		ns.Print("Your Guild Steward data has been copied over. Log out once to save it, then delete the old GuildSteward folder.")
+	if ns.movedFrom then
+		ns.Print("Your data from the old %s folder has been copied over. Log out once to save it, then delete that folder.", ns.movedFrom)
 	end
 end)
 
@@ -302,9 +317,9 @@ end)
 
 -- ---------------------------------------------------------------- slash command
 
-SLASH_GUILDWRIGHT1 = "/guildwright"
-SLASH_GUILDWRIGHT2 = "/gwr"
-SlashCmdList.GUILDWRIGHT = function(text)
+SLASH_GONFALON1 = "/gonfalon"
+SLASH_GONFALON2 = "/gon"
+SlashCmdList.GONFALON = function(text)
 	local typed = strtrim(text or "")
 	text = typed:lower()
 	if text == "sync" then
@@ -317,10 +332,10 @@ SlashCmdList.GUILDWRIGHT = function(text)
 	elseif text == "" then
 		ns.ToggleWindow()
 	elseif not ns.OpenPage(text) then
-		ns.Print("Commands: /guildwright, /guildwright calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp, bid," or " loot,")
+		ns.Print("Commands: /gonfalon, /gonfalon calendar, raids, members,%s bank, settings, minimap, sync", ns.UsesDKP() and " dkp, bid," or " loot,")
 	end
 end
 
-function Guildwright_OnCompartmentClick()
+function Gonfalon_OnCompartmentClick()
 	ns.ToggleWindow()
 end

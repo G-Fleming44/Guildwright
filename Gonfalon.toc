@@ -1,13 +1,13 @@
 ## Interface: 16001
-## Title: Guildwright
+## Title: Gonfalon
 ## Notes: Raid calendar, sign-ups, DKP, softres.it reserves and guild bank for your guild.
 ## Author: G-Fleming44
-## Version: 1.4.0
+## Version: 1.5.0
 ## Category: Guild
 ## IconTexture: Interface\Icons\INV_Shirt_GuildTabard_01
-## SavedVariables: GuildwrightDB
-## OptionalDeps: GuildSteward
-## AddonCompartmentFunc: Guildwright_OnCompartmentClick
+## SavedVariables: GonfalonDB
+## OptionalDeps: Guildwright, GuildSteward
+## AddonCompartmentFunc: Gonfalon_OnCompartmentClick
 
 Core.lua
 Roster.lua

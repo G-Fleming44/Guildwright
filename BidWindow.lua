@@ -12,7 +12,7 @@ local panel
 local hiddenFor -- id of the auction the player closed the window for
 
 local function create()
-	panel = CreateFrame("Frame", "GuildwrightBidWindow", UIParent)
+	panel = CreateFrame("Frame", "GonfalonBidWindow", UIParent)
 	panel:SetSize(WIDTH, SMALL)
 	local saved = ns.options.bidPosition
 	if type(saved) == "table" then

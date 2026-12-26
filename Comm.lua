@@ -9,7 +9,7 @@ local _, ns = ...
 local Comm = {}
 ns.Comm = Comm
 
-local PREFIX = "Guildwright"
+local PREFIX = "Gonfalon"
 local CHUNK = 230 -- 255 bytes per message, minus our header
 local PROTOCOL = 1
 

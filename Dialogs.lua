@@ -8,7 +8,7 @@ ns.Dialogs = Dialogs
 local count = 0
 local function newDialog(width, height)
 	count = count + 1
-	local name = "GuildwrightDialog" .. count
+	local name = "GonfalonDialog" .. count
 	local dialog = CreateFrame("Frame", name, UIParent)
 	dialog:SetSize(width, height)
 	dialog:SetPoint("CENTER", 0, 60)

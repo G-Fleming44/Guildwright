@@ -19,5 +19,5 @@ jobs:
           while IFS= read -r file; do
             case "$file" in ''|'#'*) continue ;; esac
             [ -f "$file" ] || { echo "Missing: $file"; missing=1; }
-          done < Guildwright.toc
+          done < Gonfalon.toc
           exit $missing
